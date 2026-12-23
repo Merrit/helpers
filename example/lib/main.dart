@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_adaptive_scaffold/flutter_adaptive_scaffold.dart';
 import 'package:helpers/helpers.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 import 'launch_url.dart';
 
@@ -69,74 +68,33 @@ class _HomePageState extends State<HomePage> {
     final width = mediaQuery.size.width;
     final bool isSmall = width < 600;
 
-    // Define the list of destinations to be used within the app.
-    const List<NavigationDestination> destinations = <NavigationDestination>[
-      NavigationDestination(
-        label: 'Home',
+    const List<NavigationRailDestination> destinations = [
+      NavigationRailDestination(
+        label: Text('Home'),
         icon: Icon(Icons.home),
       ),
-      NavigationDestination(
-        label: 'Release Notes',
+      NavigationRailDestination(
+        label: Text('Release Notes'),
         icon: Icon(Icons.notes),
       ),
     ];
 
-    Widget bodyContainer = Stack(
-      children: [
-        if (!isSmall) const VerticalDivider(),
-        body,
-      ],
-    );
-
-    // Workaround for bug: https://github.com/flutter/flutter/issues/121392
-    final selectedLabelTextStyle = Theme.of(context)
-            .textTheme
-            .bodySmall
-            ?.copyWith(color: Theme.of(context).colorScheme.primary) ??
-        const TextStyle();
-
+    // No navigation from 0 to 600 dp screen width, then a NavigationRail with
+    // just icons, then an extended NavigationRail with both icons and labels.
     return Scaffold(
-      body: AdaptiveLayout(
-        // Primary navigation config has nothing from 0 to 600 dp screen width,
-        // then an unextended NavigationRail with no labels and just icons then an
-        // extended NavigationRail with both icons and labels.
-        primaryNavigation: SlotLayout(
-          config: <Breakpoint, SlotLayoutConfig>{
-            Breakpoints.medium: SlotLayout.from(
-              inAnimation: AdaptiveScaffold.leftOutIn,
-              key: const Key('Primary Navigation Medium'),
-              builder: (_) => AdaptiveScaffold.standardNavigationRail(
-                destinations: destinations
-                    .map((_) => AdaptiveScaffold.toRailDestination(_))
-                    .toList(),
-                onDestinationSelected: _onDestinationSelected,
-                selectedIndex: index,
-                selectedLabelTextStyle: selectedLabelTextStyle,
-              ),
+      body: Row(
+        children: [
+          if (!isSmall) ...[
+            NavigationRail(
+              extended: width >= 840,
+              destinations: destinations,
+              onDestinationSelected: _onDestinationSelected,
+              selectedIndex: index,
             ),
-            Breakpoints.large: SlotLayout.from(
-              key: const Key('Primary Navigation Large'),
-              inAnimation: AdaptiveScaffold.leftOutIn,
-              builder: (_) => AdaptiveScaffold.standardNavigationRail(
-                extended: true,
-                destinations: destinations
-                    .map((_) => AdaptiveScaffold.toRailDestination(_))
-                    .toList(),
-                onDestinationSelected: _onDestinationSelected,
-                selectedIndex: index,
-                selectedLabelTextStyle: selectedLabelTextStyle,
-              ),
-            ),
-          },
-        ),
-        body: SlotLayout(
-          config: {
-            Breakpoints.standard: SlotLayout.from(
-              key: const Key('Body Standard'),
-              builder: (_) => bodyContainer,
-            ),
-          },
-        ),
+            const VerticalDivider(width: 1),
+          ],
+          Expanded(child: body),
+        ],
       ),
     );
   }

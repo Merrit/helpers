@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' show ExtensionSet;
 
 import '../../release_notes.dart';
@@ -106,24 +106,29 @@ class ReleaseNotesDialog extends StatelessWidget {
             children: [
               titleWidget,
               donateCard,
-              MarkdownBody(
-                data: releaseNotes.notes,
+              // MarkdownBody still reads its theme from the Material library
+              // bundled with Flutter, so it needs this to match the app theme.
+              // ignore: deprecated_member_use
+              MaterialUiCompatibilityBridge(
+                child: MarkdownBody(
+                  data: releaseNotes.notes,
 
-                /// [ExtensionSet.gitHubWeb] enables rendering GitHub
-                /// style emoji, among other things. Eg. :smile:
-                extensionSet: ExtensionSet.gitHubWeb,
+                  /// [ExtensionSet.gitHubWeb] enables rendering GitHub
+                  /// style emoji, among other things. Eg. :smile:
+                  extensionSet: ExtensionSet.gitHubWeb,
 
-                // Alignment = start is required as a workaround for a bug when
-                // an AlertDialog has a Row with crossAxisAlignment = baseline,
-                // which the Markdown widget uses.
-                // See: https://github.com/flutter/flutter/issues/96806
-                listItemCrossAxisAlignment:
-                    MarkdownListItemCrossAxisAlignment.start,
+                  // Alignment = start is required as a workaround for a bug when
+                  // an AlertDialog has a Row with crossAxisAlignment = baseline,
+                  // which the Markdown widget uses.
+                  // See: https://github.com/flutter/flutter/issues/96806
+                  listItemCrossAxisAlignment:
+                      MarkdownListItemCrossAxisAlignment.start,
 
-                onTapLink: (text, href, title) {
-                  if (href == null) return;
-                  launchURL(href);
-                },
+                  onTapLink: (text, href, title) {
+                    if (href == null) return;
+                    launchURL(href);
+                  },
+                ),
               ),
               const SizedBox(height: 16),
               Row(
